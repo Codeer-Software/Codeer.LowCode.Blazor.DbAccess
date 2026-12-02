@@ -92,8 +92,9 @@ namespace Codeer.LowCode.Blazor.DbAccess
         }
         readonly Dictionary<string, IDataSourceConnector> _connectors = new();
 
+        //名前が null (設計の JSON に null と書かれたモジュール) でも、GetDataSource と同じく「無い」を返す
         public virtual IDataSourceConnector? GetConnector(string dataSourceName)
-            => _connectors.TryGetValue(dataSourceName, out var connector) ? connector : null;
+            => dataSourceName != null && _connectors.TryGetValue(dataSourceName, out var connector) ? connector : null;
 
         //コネクターのデータソースは設定に同じ名前があっても返さない (DB の種別・接続文字列を持つデータソースではない)
         public virtual DataSource? GetDataSource(string dataSourceName)

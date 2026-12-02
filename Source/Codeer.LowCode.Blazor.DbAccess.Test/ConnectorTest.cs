@@ -21,9 +21,9 @@ namespace Test.DBLogic
             public Task<DbTableDefinition?> GetTableDefinitionAsync(string tableName) => throw new NotSupportedException();
             public Task<ConnectorSelectResult> SelectAsync(ConnectorSelectQuery query) => throw new NotSupportedException();
             public Task<ConnectorAggregateResult> AggregateAsync(ConnectorAggregateQuery query) => throw new NotSupportedException();
-            public Task<object[]> InsertAsync(ConnectorInsertCommand command) => throw new NotSupportedException();
-            public Task<bool> UpdateAsync(ConnectorUpdateCommand command) => throw new NotSupportedException();
-            public Task DeleteAsync(ConnectorDeleteCommand command) => throw new NotSupportedException();
+            public Task<ConnectorInsertResult> InsertAsync(ConnectorInsertCommand command) => throw new NotSupportedException();
+            public Task<ConnectorUpdateResult> UpdateAsync(ConnectorUpdateCommand command) => throw new NotSupportedException();
+            public Task<ConnectorDeleteResult> DeleteAsync(ConnectorDeleteCommand command) => throw new NotSupportedException();
         }
 
         static DataSource[] DataSources() =>
