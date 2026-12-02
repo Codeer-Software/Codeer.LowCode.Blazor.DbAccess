@@ -1,4 +1,5 @@
 using Codeer.LowCode.Blazor;
+using Codeer.LowCode.Blazor.DataIO.Connectors;
 using Codeer.LowCode.Blazor.DataIO.Db;
 using Codeer.LowCode.Blazor.Repository.Design;
 using Codeer.LowCode.Blazor.SystemSettings;
@@ -71,8 +72,33 @@ namespace Codeer.LowCode.Blazor.DbAccess
             _dbContexts = dbContext;
         }
 
+        /// <summary>
+        /// SQL のデータソースではないデータソース (外部のサービスなど) を受け持つコネクター。製品の違うコネクターを並べてよい (同じデータソース名が 2 つあれば例外)。
+        /// 例: <c>new DbAccessor(dataSources) { Connectors = connectors }</c>。
+        /// コネクターのデータソースは SQL のデータソースではない: <see cref="GetDataSource"/> は null を返し、接続と SQL の実行は例外にする。トランザクションにも入らない。
+        /// </summary>
+        public IReadOnlyList<IDataSourceConnector> Connectors
+        {
+            get => _connectors.Values.ToList();
+            init
+            {
+                _connectors.Clear();
+                foreach (var connector in value)
+                {
+                    if (!_connectors.TryAdd(connector.DataSourceName, connector))
+                        throw LowCodeException.Create($"More than one connector is registered for data source '{connector.DataSourceName}'.");
+                }
+            }
+        }
+        readonly Dictionary<string, IDataSourceConnector> _connectors = new();
+
+        //名前が null (設計の JSON に null と書かれたモジュール) でも、GetDataSource と同じく「無い」を返す
+        public virtual IDataSourceConnector? GetConnector(string dataSourceName)
+            => dataSourceName != null && _connectors.TryGetValue(dataSourceName, out var connector) ? connector : null;
+
+        //コネクターのデータソースは設定に同じ名前があっても返さない (DB の種別・接続文字列を持つデータソースではない)
         public virtual DataSource? GetDataSource(string dataSourceName)
-            => _dataSources.FirstOrDefault(e => e.Name == dataSourceName);
+            => GetConnector(dataSourceName) != null ? null : _dataSources.FirstOrDefault(e => e.Name == dataSourceName);
 
         /// <summary>
         /// トランザクションを開始する。以降に開く接続だけでなく、すでに開いている接続 (通常の接続・DbContext の接続) にも
@@ -171,6 +197,10 @@ namespace Codeer.LowCode.Blazor.DbAccess
         {
             if (_connections.TryGetValue(dataSourceName, out var ret)) return ret.Connection;
 
+            //SQL の実行 (Query / Execute / Insert / ExecuteSqlCommand) はどれもここを通る
+            if (GetConnector(dataSourceName) != null)
+                throw LowCodeException.Create($"The data source '{dataSourceName}' is handled by a connector and cannot run SQL.");
+
             var dataSource = _dataSources.FirstOrDefault(e => e.Name == dataSourceName);
             if (dataSource == null)
             {
@@ -223,6 +253,7 @@ namespace Codeer.LowCode.Blazor.DbAccess
 
         public virtual IDbTransaction? GetTransaction(string dataSourceName)
         {
+            if (GetConnector(dataSourceName) != null) return null;
             GetConnection(dataSourceName);
             if (_transactions.TryGetValue(dataSourceName, out var transaction)) return transaction;
             if (_dbContextTransactions.TryGetValue(dataSourceName, out var efTransaction)) return efTransaction.GetDbTransaction();
