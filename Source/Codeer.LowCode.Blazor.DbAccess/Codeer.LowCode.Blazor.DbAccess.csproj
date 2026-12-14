@@ -5,17 +5,17 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-    <Version>0.2.7</Version>
+    <Version>0.3.0</Version>
     <PackageId>Codeer.LowCode.Blazor.DbAccess</PackageId>
-    <Title>Codeer.LowCode.Blazor.DbAccess</Title>
+    <Title>Elaphos DbAccess</Title>
     <Company>Codeer</Company>
     <Authors>Codeer</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/Codeer-Software/Codeer.LowCode.Blazor.Manual</PackageProjectUrl>
-    <PackageTags>Blazor;LowCode;Codeer;Database</PackageTags>
-    <Description>Multi-database access layer (SQL Server / PostgreSQL / Oracle / SQLite / MySQL) for Codeer.LowCode.Blazor server applications. Provides the standard IDbAccessor implementation (Dapper based, overridable). Note: the Oracle provider (Oracle.ManagedDataAccess.Core) is licensed under the Oracle Free Use Terms and Conditions.</Description>
+    <PackageTags>Blazor;LowCode;Codeer;Database;Elaphos</PackageTags>
+    <Description>Multi-database access layer (SQL Server / PostgreSQL / Oracle / SQLite / MySQL) for Elaphos server applications. Provides the standard IDbAccessor implementation (Dapper based, overridable). Note: the Oracle provider (Oracle.ManagedDataAccess.Core) is licensed under the Oracle Free Use Terms and Conditions.</Description>
     <PackageIcon>IconNuget.png</PackageIcon>
-    <PackageReleaseNotes>DbAccessor: data source connectors can be registered (Connectors). Requires Codeer.LowCode.Blazor 1.3.76.</PackageReleaseNotes>
+    <PackageReleaseNotes>Rebranded as Elaphos with a new package icon (package IDs and namespaces are unchanged).</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>
